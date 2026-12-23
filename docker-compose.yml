@@ -1,0 +1,53 @@
+services:
+  api:
+    image: url-shortener-api:v1
+    build: ./services/url-service
+    environment:
+      DATABASE_PROVIDER: memory
+      FRONTEND_ORIGIN: "http://${PUBLIC_HOST:-84.8.219.92}:5173"
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  redirect:
+    image: url-shortener-redirect:v1
+    build: ./services/redirect
+    environment:
+      API_BASE_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+
+  analytics:
+    image: url-shortener-analytics:v1
+    build: ./services/analytics
+    environment:
+      API_BASE_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8082:8082"
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_URL: "http://${PUBLIC_HOST:-84.8.219.92}:8000"
+      VITE_REDIRECT_URL: "http://${PUBLIC_HOST:-84.8.219.92}:8081"
+      VITE_ANALYTICS_URL: "http://${PUBLIC_HOST:-84.8.219.92}:8082"
+    depends_on:
+      - api
+      - redirect
+      - analytics
+    ports:
+      - "5173:5173"

@@ -1,0 +1,49 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Credentials and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+credentials
+credentials.*
+secrets/
+.secrets/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Node.js
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Java and build output
+target/
+build/
+
+# Logs
+*.log
+logs/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+
+# Local backups and starter materials
+backups/
+starter-inspection/
+*.backup
+*.zip
+*.zip~
