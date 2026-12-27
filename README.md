@@ -15,12 +15,12 @@ networking, security, monitoring and operational reliability.
 
 ```mermaid
 flowchart TB
-    U[User Browser]
-    F[React Frontend]
-    A[Python FastAPI]
-    R[C++ Redirect Service]
-    J[Java Analytics Service]
-    D[(Storage Layer)]
+    U["User Browser"]
+    F["React Frontend"]
+    A["Python FastAPI URL API"]
+    R["C++ Redirect Service"]
+    J["Java Spring Boot Analytics"]
+    D[("Azure Cosmos DB")]
 
     U --> F
     F --> A
@@ -29,15 +29,19 @@ flowchart TB
     R --> A
     J --> A
     A --> D
-Technology Stack
-Layer	Technology	Purpose
-Frontend	React, Vite	User interface
-API	Python, FastAPI	URL management and data operations
-Redirect	C++, Crow	Short-link resolution and redirects
-Analytics	Java, Spring Boot	Analytics and statistics
-Containers	Docker, Docker Compose	Containerization and orchestration
-Azure storage option	Azure Cosmos DB	Persistent data storage
-AWS storage option	Amazon DynamoDB	Persistent data storage
+```
+
+## Technology Stack
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend | React, Vite, Nginx | User interface |
+| URL API | Python, FastAPI | URL management and data operations |
+| Redirect | C++, Crow | Short-link resolution and redirects |
+| Analytics | Java, Spring Boot | Statistics and analytics |
+| Containers | Docker | Application containerization |
+| Database | Azure Cosmos DB | Persistent data storage |
+
 Features
 - Generate short URLs from destination URLs.
 - Resolve short codes and redirect visitors.
