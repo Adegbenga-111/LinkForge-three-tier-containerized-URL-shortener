@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestClient;
 
 @RestController
-@CrossOrigin(origins = "http://84.8.219.92:5173")
+@CrossOrigin(origins = "${FRONTEND_ORIGIN:http://localhost:5173}")
 @RequestMapping
 public class AnalyticsController {
     private final RestClient api;

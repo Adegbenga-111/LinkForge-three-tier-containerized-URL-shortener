@@ -1,13 +1,26 @@
-FROM node:22-alpine
+FROM node:22-alpine AS build
 
 WORKDIR /app
 
 COPY package*.json ./
-
 RUN npm ci
 
 COPY . .
 
-EXPOSE 5173
+ARG VITE_API_URL
+ARG VITE_REDIRECT_URL
+ARG VITE_ANALYTICS_URL
 
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+ENV VITE_API_URL=$VITE_API_URL
+ENV VITE_REDIRECT_URL=$VITE_REDIRECT_URL
+ENV VITE_ANALYTICS_URL=$VITE_ANALYTICS_URL
+
+RUN npm run build
+
+FROM nginx:alpine
+
+COPY --from=build /app/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

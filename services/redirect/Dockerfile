@@ -11,7 +11,7 @@ COPY CMakeLists.txt main.cpp ./
 RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2
 
 FROM ubuntu:24.04
-RUN apt-get update && apt-get install -y --no-install-recommends libcurl4 && rm -rf /var/lib/apt/lists/* \
+RUN apt-get update && apt-get install -y --no-install-recommends libcurl4 ca-certificates && rm -rf /var/lib/apt/lists/* \
     && useradd --system --uid 10001 appuser
 COPY --from=build /src/build/redirect /usr/local/bin/redirect
 USER appuser

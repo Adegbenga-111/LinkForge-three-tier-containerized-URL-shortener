@@ -63,7 +63,20 @@ export default function App() {
       {error && <p className="error">{error}</p>}
       {created && <div className="result">
         <div><small>YOUR SHORT LINK</small><a href={shortLink} target="_blank" rel="noreferrer">{shortLink}</a></div>
-        <button className="copy" onClick={() => navigator.clipboard.writeText(shortLink)}>Copy link</button>
+        <button
+type="button"
+className="copy"
+  onClick={async () => {
+    try {
+      await navigator.clipboard.writeText(shortLink)
+      alert('Link copied successfully!')
+    } catch {
+      window.prompt('Copy your short link:', shortLink)
+    }
+  }}
+>
+  Copy link
+</button>
       </div>}
     </section>
     <section className="stats">
