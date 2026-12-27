@@ -86,10 +86,10 @@ class Store:
         if self.provider == "cosmos":
             from azure.cosmos.exceptions import CosmosResourceNotFoundError
 
-            if not item_id.startswith("url#"):
+            if not item_id.startswith("url-"):
                 return None
 
-            short_code = item_id.removeprefix("url#")
+            short_code = item_id.removeprefix("url-")
 
             try:
                 return self._urls.read_item(

@@ -40,15 +40,31 @@ int main() {
         curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
         curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_callback);
         curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response_body);
-        curl_easy_setopt(curl, CURLOPT_TIMEOUT, 5L);
+        curl_easy_setopt(curl, CURLOPT_TIMEOUT, 20L);
         curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0L);
 
-        const CURLcode result = curl_easy_perform(curl);
-        long status = 0;
-        curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
-        curl_easy_cleanup(curl);
+        char curl_error[CURL_ERROR_SIZE] = {};
+curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, curl_error);
 
-        if (result != CURLE_OK) return crow::response(502, "URL API unavailable");
+const CURLcode result = curl_easy_perform(curl);
+long status = 0;
+curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+
+if (result != CURLE_OK) {
+    std::cerr << "URL API request failed: "
+              << curl_easy_strerror(result)
+              << " | Details: " << curl_error
+              << " | URL: " << url << std::endl;
+    curl_easy_cleanup(curl);
+    return crow::response(502, "URL API unavailable");
+}
+
+if (status != 200) {
+    std::cerr << "URL API returned HTTP " << status
+              << " | Body: " << response_body << std::endl;
+}
+
+curl_easy_cleanup(curl);
         if (status == 404) return crow::response(404, "Short link not found");
         if (status != 200) return crow::response(502, "Could not resolve short link");
 
