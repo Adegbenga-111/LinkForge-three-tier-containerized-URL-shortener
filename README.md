@@ -20,7 +20,29 @@ flowchart TB
     A["Python FastAPI URL API"]
     R["C++ Redirect Service"]
     J["Java Spring Boot Analytics"]
-    D[("Azure Cosmos DB")]
+
+    subgraph Azure["Microsoft Azure"]
+        subgraph Apps["Azure Container Apps"]
+            F
+            A
+            R
+            J
+        end
+
+        C[("Azure Cosmos DB<br/>Database: linkforge")]
+        K["Azure Key Vault<br/>Secrets Management"]
+        M["Managed Identity<br/>Identity and RBAC"]
+
+        B["Continuous Backup<br/>7-Day Point-in-Time Recovery"]
+        T[("Restored Cosmos DB Account<br/>Recovery Test")]
+
+        A --> C
+        C --> B
+        B -. "Point-in-time restore" .-> T
+
+        M -. "Identity-based access" .-> A
+        K -. "Secret access when configured" .-> Apps
+    end
 
     U --> F
     F --> A
@@ -28,19 +50,38 @@ flowchart TB
     F --> J
     R --> A
     J --> A
-    A --> D
 ```
+
+### Azure Backup and Recovery
+
+- Cosmos DB Continuous Backup with a seven-day recovery window.
+- Point-in-time restore into a separate Cosmos DB account.
+- Recovery of the `linkforge` database and its `url` and `clicks` containers.
+- Recovery test verified 5 URL records and 10 click records.
+- Original production account remained untouched during the test.
+
+### Azure Key Vault and Identity
+
+- Azure Key Vault: `kv-linkforge-gb2026`.
+- Managed identity is used for passwordless authentication to Cosmos DB.
+- Cosmos DB access is controlled through data-plane RBAC.
+- Key Vault is provisioned for secrets management. Application-level Key Vault secret retrieval has not yet been verified.
 
 ## Technology Stack
 
 | Layer | Technology | Purpose |
 |---|---|---|
 | Frontend | React, Vite, Nginx | User interface |
-| URL API | Python, FastAPI | URL management and data operations |
-| Redirect | C++, Crow | Short-link resolution and redirects |
+| URL API | Python, FastAPI | URL management |
+| Redirect | C++, Crow | Short-link resolution |
 | Analytics | Java, Spring Boot | Statistics and analytics |
 | Containers | Docker | Application containerization |
-| Database | Azure Cosmos DB | Persistent data storage |
+| Database | Azure Cosmos DB | Persistent storage |
+| Secrets | Azure Key Vault | Secrets management |
+| Identity | Azure Managed Identity | Passwordless authentication |
+| Backup | Cosmos DB Continuous Backup | Seven-day point-in-time recovery |
+| Registry | Azure Container Registry | Container image storage |
+| Hosting | Azure Container Apps | Application hosting |
 
 Features
 - Generate short URLs from destination URLs.
